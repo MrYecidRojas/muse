@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museo Virtual Ruta de la Libertad 1819</title>
+<style>
+  :root{
+    --amarillo:#FFC928;
+    --azul:#0B4A85;
+    --texto:#111;
+    --blanco:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--amarillo);
+    color:var(--texto);
+    -webkit-font-smoothing:antialiased;
+  }
+  img,video{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+
+  /* Contenedor central (el diseño es vertical, estilo móvil) */
+  .vista{display:none;width:100%;max-width:none;margin:0;min-height:100vh;background:var(--amarillo);overflow:hidden;position:relative}
+  .vista.activa{display:block}
+
+  /* ---------- INICIO ---------- */
+  .banda{position:relative;padding:0 5%}
+  .banda.blanca{background:var(--blanco)}
+  .banda.amarilla{background:var(--amarillo)}
+
+  /* Gafas + botones */
+  .gb-fondo{position:relative;width:100%;margin-top:-6vw;padding-top:6vw;padding-bottom:5vw;overflow:hidden}
+  .gb-fondo .blob{position:absolute;inset:0;width:100%;height:100%}
+  .gb{position:relative;width:100%;max-width:none;margin:0;aspect-ratio:421/344}
+  .gafas-full{position:relative;z-index:2;width:100%;padding-top:1%}
+  .gafas-full .gafas-wrap{width:100%;margin:0}
+  .gb-btn{position:absolute;top:6.3%;width:20.4%}
+  .gb-frase{left:10.6%}
+  .gb-web{left:39.6%}
+  .gb-dron{left:70.5%}
+  .gb-qr{position:absolute;left:10.7%;top:58.1%;width:20.2%}
+  .gb-nino,.gb-nina{position:absolute;top:42.2%;width:29%}
+  .gb-nino{left:34.9%}
+  .gb-nina{left:57.7%}
+
+  /* Parte superior del inicio */
+  .hero{position:relative;width:100%;aspect-ratio:1040/520;background:#fff;overflow:hidden}
+  .hero .curva{position:absolute;inset:0;width:100%;height:100%}
+  .hero .h-logo{position:absolute;left:19.2%;top:5.4%;width:48.4%}
+  .hero .h-montajes{position:absolute;left:9.3%;top:46.2%;width:39.75%}
+  .hero .h-trailer{position:absolute;left:74.3%;top:52.3%;width:15.15%}
+
+  .b-logo{padding-top:7%;padding-bottom:9%;border-bottom-left-radius:55% 12%;border-bottom-right-radius:55% 12%;margin-bottom:-6%;z-index:2}
+  .b-logo img{width:76%;margin:0 auto}
+
+  .b-montaje{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:4%;padding-top:14%;padding-bottom:4%}
+  .b-montaje .montajes{width:100%}
+  .btn img{width:100%;transition:transform .2s ease, filter .2s ease}
+  .btn:hover img,.btn:focus-visible img{transform:scale(1.06);filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+  .btn:focus-visible{outline:3px solid var(--azul);outline-offset:4px;border-radius:12px}
+  .btn-trailer{justify-self:end;width:80%}
+
+  .gafas-wrap{position:relative;width:100%;margin:0;aspect-ratio:1267/499}
+  .gafas-wrap video{
+    position:absolute;object-fit:cover;
+    left:30.2%;top:22.4%;width:39.2%;height:56%;
+  }
+  .gafas-wrap img.marco{position:absolute;inset:0;width:100%;height:100%}
+
+  .b-menu{padding-top:16%;padding-bottom:12%;border-radius:50% 50% 50% 50% / 8% 8% 10% 10%;margin-top:-4%;z-index:2}
+  .rejilla{display:grid;grid-template-columns:1fr 1.3fr;grid-template-rows:auto auto auto;gap:5% 6%;align-items:center}
+  .rejilla .btn{width:78%}
+  .rejilla .qr{grid-column:2;grid-row:1;justify-self:center;width:60%}
+  .rejilla .ninos{grid-column:2;grid-row:2 / span 2;display:flex;align-items:flex-end;justify-content:center;gap:2%}
+  .rejilla .ninos img{width:48%}
+  .rejilla .c1{grid-column:1;grid-row:1}
+  .rejilla .c2{grid-column:1;grid-row:2}
+  .rejilla .c3{grid-column:1;grid-row:3}
+
+  .b-compu{padding:10% 0}
+  .compu-wrap{position:relative;aspect-ratio:1260/820;width:100%}
+  .compu-wrap video{position:absolute;z-index:2;left:14.2%;top:4.9%;width:71.9%;height:71%;object-fit:cover;background:#000}
+  .compu-wrap img.marco{position:absolute;z-index:1;inset:0;width:100%;height:100%}
+
+  .b-creditos{padding:12% 10% 14%;border-top-left-radius:6% 40px;border-top-right-radius:6% 40px}
+  .banda.b-creditos{background:#0B4A85;color:#fff;padding:5% 5% 7%}
+  .b-creditos h2{font-size:clamp(2rem,5vw,3.4rem);font-weight:400;letter-spacing:.02em;color:#FFC928;margin-bottom:2rem}
+  .creditos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 4%}
+  .credito-grupo{margin-bottom:1.6rem}
+  .credito-grupo h3{font-size:clamp(1.05rem,2vw,1.5rem);color:#FFC928;margin-bottom:.35rem}
+  .credito-grupo .nota{font-size:.9em;margin-bottom:.8rem}
+  .credito-grupo ul{padding-left:1.2rem;line-height:1.45}
+  .creditos-equipo{color:#FFC928;font-size:clamp(1.2rem,3vw,2rem);margin-bottom:1.5rem}
+  .nina-modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.78)}
+  .nina-modal.abierta{display:grid}
+  .nina-trigger{border:0;background:transparent;padding:0;cursor:pointer}
+  .nina-dialog{width:min(92vw,1000px);background:#fff;border:8px solid #FFC928;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #0008}
+  .nina-cabecera{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;color:#0B4A85;font-weight:700}
+  .nina-cerrar{border:0;border-radius:50%;width:42px;height:42px;background:#FFC928;color:#111;font-size:28px;cursor:pointer;line-height:1}
+  .nina-dialog video{width:100%;max-height:75vh;background:#000}
+  @media(max-width:640px){.creditos-grid{grid-template-columns:1fr 1fr;gap:1rem 5%}}
+  @media(max-width:420px){.creditos-grid{grid-template-columns:1fr}}
+
+  /* ---------- Vistas internas ---------- */
+  .cabecera{display:flex;align-items:flex-start;justify-content:space-between;padding:4% 5% 0}
+  .volver{width:clamp(44px,9vw,72px);flex:none;transition:transform .2s}
+  .volver:hover{transform:translateX(-4px)}
+  .volver img{width:100%}
+  .cabecera .logo{width:min(52%,380px)}
+
+  .centro{padding:4% 5% 8%}
+  .marco-video{border:3px solid #2b2b2b;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .marco-video video{width:100%;aspect-ratio:16/9;background:#000}
+
+  /* Vistas de video (tráiler y dron) */
+  .vv{background:#fff;display:none;flex-direction:column;padding-bottom:8%}
+  .vv.activa{display:flex}
+  .vv-curva{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+  .vv-cab{position:relative;z-index:1;width:100%;aspect-ratio:718/110;flex:none}
+  .vv-volver{position:absolute;left:12.85%;top:27.7%;width:3.5%;transition:transform .2s}
+  .vv-volver:hover{transform:translateX(-4px)}
+  .vv-volver img{width:100%}
+  .vv-logo{position:absolute;left:68.35%;top:2.5%;width:31.85%;pointer-events:none}
+  .vv-marco{position:relative;z-index:1;margin:0 3.2% 0 9.7%;border:3px solid #222;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .vv-marco video{width:100%;aspect-ratio:16/9;background:#000}
+
+  /* Sección frase */
+  .fr{background:#fff;display:none}
+  .fr.activa{display:block}
+  .fr-curva{position:absolute;left:0;top:0;width:100%;height:calc(100vw * 523 / 718);z-index:0}
+  .fr-blob{position:absolute;border-radius:50%;background:#FFC928;z-index:0}
+  .fr-b1{width:min(46vw,640px);height:min(46vw,640px);right:calc(min(46vw,640px) * -0.37);top:min(62vw,880px)}
+  .fr .vv-cab{position:relative;z-index:1}
+  .fr-contenido{position:relative;z-index:1;padding:0 3% 0 11%}
+  .fr-card{background:#fff;border:clamp(5px,.75vw,10px) solid #FFC928;border-radius:clamp(14px,2vw,26px);padding:clamp(18px,4.5vw,64px) 5%;margin-bottom:clamp(24px,7vw,100px)}
+  .fr-card h2{font-size:clamp(1.25rem,3.6vw,3.2rem);font-weight:800;text-align:center;line-height:1.15}
+  .fr-intro{padding-top:clamp(22px,7vw,100px);padding-bottom:clamp(22px,6vw,90px)}
+  .fr-intro p{margin-top:clamp(16px,4vw,60px);font-size:clamp(.95rem,1.95vw,1.8rem);line-height:1.3;text-align:justify}
+  .fr-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:clamp(20px,6vw,90px)}
+  .fr-mini{border:2px solid #FFC928;border-radius:clamp(8px,1vw,14px);padding:6% 6% 8%}
+  .fr-ico{display:grid;place-items:center;width:clamp(28px,3.2vw,46px);height:clamp(28px,3.2vw,46px);border-radius:8px;margin-bottom:clamp(10px,2vw,28px)}
+  .fr-ico svg{width:58%;height:58%}
+  .fr-mini h3{font-size:clamp(.95rem,1.8vw,1.6rem);font-weight:700;margin-bottom:.4em}
+  .fr-mini p{font-size:clamp(.8rem,1.15vw,1.05rem);color:#555;line-height:1.4}
+  .fr-lista{width:min(62%,900px);margin:clamp(16px,3vw,50px) auto 0;display:grid;gap:clamp(14px,2.2vw,34px)}
+  .fr-lista h3{display:flex;align-items:center;gap:.6em;font-size:clamp(.95rem,1.7vw,1.5rem);font-weight:700}
+  .fr-lista h3 i{display:inline-flex;width:1.3em;height:1.3em}
+  .fr-lista h3 i svg{width:100%;height:100%}
+  .fr-lista p{font-size:clamp(.8rem,1.1vw,1rem);color:#555;margin:.2em 0 0 1.9em}
+  .fr-pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:2%;margin-top:clamp(40px,12vw,170px)}
+  .fr-num{position:relative;height:clamp(30px,3.8vw,56px);margin-bottom:clamp(8px,1.5vw,22px)}
+  .fr-num::after{content:"";position:absolute;left:clamp(40px,4.6vw,66px);right:6%;top:50%;border-top:1.5px solid #cdbda3}
+  .fr-num b{position:relative;z-index:1;display:grid;place-items:center;width:clamp(30px,3.8vw,56px);height:clamp(30px,3.8vw,56px);border-radius:50%;color:#fff;font-size:clamp(.7rem,1.3vw,1.1rem)}
+  .fr-paso:last-child .fr-num::after{display:none}
+  .fr-paso h3{font-size:clamp(.9rem,1.65vw,1.5rem);font-weight:700;margin-bottom:.4em}
+  .fr-paso p{font-size:clamp(.75rem,1.1vw,1rem);color:#555;line-height:1.4}
+  .fr-cierre{position:relative;z-index:1;background:#FFC928;text-align:center;
+    margin-top:clamp(10px,3vw,50px);
+    padding:clamp(44px,8vw,130px) 6% clamp(40px,6vw,96px);
+    border-radius:50% 50% 0 0 / clamp(40px,7vw,120px) clamp(40px,7vw,120px) 0 0}
+  .fr-uptc{display:inline-block;margin-bottom:clamp(18px,3vw,44px);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .fr-uptc img{display:block;height:clamp(52px,7vw,104px)}
+  .fr-cierre h2{font-size:clamp(1.9rem,5.2vw,4.4rem);font-weight:800;line-height:1.1;color:#0B4A85;letter-spacing:-.01em}
+  .fr-cierre hr{width:clamp(60px,7vw,110px);border:0;border-top:4px solid #0B4A85;border-radius:4px;margin:clamp(14px,2vw,28px) auto}
+  .fr-cierre p{max-width:46ch;margin:0 auto;font-size:clamp(1rem,1.9vw,1.7rem);line-height:1.4;color:#3b2e00}
+  .fr-chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,22px);margin-top:clamp(26px,5vw,70px)}
+  .fr-chips li{display:inline-flex;align-items:center;gap:.6em;background:#fff;color:#0B4A85;font-weight:700;font-size:clamp(.85rem,1.4vw,1.25rem);padding:.75em 1.4em;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  .fr-chips li i{width:.7em;height:.7em;border-radius:50%;flex:none}
+  @media (max-width:640px){
+    .fr-trio{grid-template-columns:1fr}
+    .fr-pasos{grid-template-columns:1fr 1fr;row-gap:24px}
+    .fr-lista{width:100%}
+    .fr-num::after{display:none}
+  }
+
+  /* Frase (estilos antiguos) */
+  .tarjeta{background:var(--blanco);border:5px solid var(--amarillo);border-radius:22px;padding:7%;margin-bottom:8%;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  .tarjeta h2{font-size:clamp(1.3rem,4.4vw,2rem);text-align:center;margin-bottom:5%}
+  .tarjeta p.lead{font-size:clamp(1rem,3.4vw,1.35rem);line-height:1.5;text-align:justify}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+  .mini{border:2px solid var(--amarillo);border-radius:12px;padding:6%;min-height:130px}
+  .mini .ico{font-size:1.4rem;margin-bottom:6px}
+  .mini h3{font-size:clamp(.8rem,2.4vw,1rem);margin-bottom:4px}
+  .mini p{font-size:clamp(.65rem,2vw,.8rem);color:#555;line-height:1.35}
+  .escenario{display:grid;grid-template-columns:1.2fr 1fr;gap:5%;align-items:center}
+  .foto{aspect-ratio:3/2;border-radius:6px;background:linear-gradient(135deg,#4d7a34,#9bb36a 50%,#7a6a3f);overflow:hidden}
+  .foto img{width:100%;height:100%;object-fit:cover}
+  .lista h3{font-size:clamp(.8rem,2.4vw,1rem);margin-top:10px}
+  .lista p{font-size:clamp(.65rem,2vw,.8rem);color:#555}
+  .lista>div:first-child h3{margin-top:0}
+  .pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:3%}
+  .paso .num{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;margin-bottom:8px}
+  .paso:nth-child(1) .num{background:#1b1b1b}
+  .paso:nth-child(2) .num{background:#8a2a1c}
+  .paso:nth-child(3) .num{background:#b57a17}
+  .paso:nth-child(4) .num{background:#1d5438}
+  .paso h3{font-size:clamp(.8rem,2.4vw,1rem);margin-bottom:4px}
+  .paso p{font-size:clamp(.65rem,2vw,.8rem);color:#555;line-height:1.35}
+  .uptc{display:flex;justify-content:center;margin:2% 0 10%}
+  .uptc img{height:64px;border-radius:2px}
+  .futuro{text-align:center;padding:4% 0 6%}
+  .futuro h2{font-size:clamp(1.8rem,7vw,3.4rem);color:var(--azul);font-weight:800}
+  .futuro hr{width:70px;border:0;border-top:3px solid var(--azul);margin:14px auto}
+  .futuro p{color:#6a4f00;font-size:clamp(.9rem,2.8vw,1.2rem)}
+  .etiquetas{display:flex;justify-content:space-between;gap:10px;margin-top:10%;font-size:clamp(.7rem,2.2vw,.95rem);font-weight:600;color:#6a4f00}
+
+  @media (max-width:520px){
+    .trio,.pasos{grid-template-columns:1fr 1fr}
+    .escenario{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= INICIO ================= -->
+<main class="vista activa" id="inicio">
+  <section class="hero">
+    <svg class="curva" viewBox="0 0 1040 520" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#FFC928" d="M0,0 L58,0 C45,150 60,270 155,370 C225,445 295,490 345,520 L0,520 Z"/>
+    </svg>
+    <img class="h-logo" src="logo_museo.png" alt="Museo Virtual Ruta de la Libertad 1819">
+    <img class="h-montajes" src="montajes.png" alt="El museo en computador, tablet y celular">
+    <a class="btn h-trailer" id="btn_trailer" href="#video" aria-label="Ver tráiler">
+      <img src="btn_trailer.png" alt="Ver tráiler">
+    </a>
+  </section>
+
+  <section class="gafas-full">
+    <div class="gafas-wrap">
+      <video id="v_gafas" src="video_gafas.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <img class="marco" src="gafas.png" alt="Gafas de realidad virtual">
+    </div>
+  </section>
+
+  <section class="gb-fondo">
+    <svg class="blob" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#fff" d="M0,8 C30,0 70,0 100,8 L100,88 C85,97 60,100 50,100 C40,100 15,97 0,88 Z"/>
+    </svg>
+  <div class="gb" id="gafas_botones">
+    <a class="btn gb-btn gb-frase" id="btn_frase" href="#frase" aria-label="Frase y somos"><img src="btn_frase.png" alt="Frase y somos"></a>
+    <a class="btn gb-btn gb-web" id="btn_web" href="https://www.uptc.edu.co/sitio/portal/sitios/universidad/vic_inv_ext/ext_univ/unidades/redmuseos/index.html" target="_blank" rel="noopener noreferrer" aria-label="Ver museo (se abre en otra pestaña)"><img src="btn_web.png" alt="Ver museo"></a>
+    <a class="btn gb-btn gb-dron" id="btn_dron" href="#dron" aria-label="Mapa en dron"><img src="btn_dron.png" alt="Mapa en dron"></a>
+    <img class="gb-qr" src="qr.png" alt="Código QR del museo">
+    <button class="gb-nino nina-trigger" id="abrir_video_nino" type="button" aria-label="Ver video del niño"><img src="imagen_niño.png" alt="Niño con poncho y sombrero"></button>
+    <button class="gb-nina nina-trigger" id="abrir_video_nina" type="button" aria-label="Ver video de la niña"><img src="imagen_niña.png" alt="Niña con trenzas y sombrero"></button>
+  </div>
+  </section>
+
+  <section class="banda amarilla b-compu">
+    <div class="compu-wrap">
+      <video id="v_compu" src="video_computador.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <img class="marco" src="computador.png" alt="Computador portátil">
+    </div>
+  </section>
+
+  <section class="banda blanca b-creditos">
+    <h2>CRÉDITOS</h2>
+    <h3 class="creditos-equipo">Equipo interdisciplinar</h3>
+    <div class="creditos-grid">
+      <div>
+        <section class="credito-grupo"><h3>Administrativo</h3><p class="nota">Gestión / Planeación</p><ul><li>Carolina Barreto — Dir. Planeación</li><li>Jorge Uchamoch(a)</li><li>Marco Aurelio Girata</li><li>Julio Aldemar Gómez</li></ul></section>
+        <section class="credito-grupo"><h3>Museológico</h3><p class="nota">Red de Museos, UPTC</p><ul><li>Carlos Diazgranados</li><li>Dilsa Rodríguez</li></ul></section>
+      </div>
+      <div>
+        <section class="credito-grupo"><h3>Histórico</h3><p class="nota">Doctorado y Maestría en Historia / Lic. en Ciencias Sociales</p><ul><li>Blanca Acuña</li><li>Javier Guerrero</li><li>Ángela Parra Amaya</li><li>Daniel Giovanny Mendieta</li><li>Fernando Vega</li></ul></section>
+        <section class="credito-grupo"><h3>Pasante</h3><ul><li>Carlos Sánchez</li></ul></section>
+        <section class="credito-grupo"><h3>Ilustradoras</h3><ul><li>Valentina Díaz Medina</li><li>Sara Osorio Niño</li><li>Miguel Moreno</li></ul></section>
+      </div>
+      <div>
+        <section class="credito-grupo"><h3>Diseño y desarrollo</h3><ul><li>Shirley A. Ovalle Barreto</li><li>Carlos López</li><li>Juan Sebastián Chocontá</li><li>Adrian Yecid Rojas</li></ul></section>
+        <section class="credito-grupo"><h3>Pasantes · Lic. en Informática</h3><ul><li>Sonia Pacasuca Moreno</li><li>Luis Coronado Rodríguez</li><li>Yerson García Higuera</li><li>Oscar Ojeda Sanabria</li></ul></section>
+        <section class="credito-grupo"><h3>Pasantes · U. Santo Tomás</h3><ul><li>Daniela Barrera</li><li>Valentina Torres</li><li>Andrés Felipe Alvarado</li><li>Danna Gaviria</li></ul></section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="nina-modal" id="modal_nina" aria-hidden="true">
+  <section class="nina-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo_video_nina">
+    <header class="nina-cabecera"><span id="titulo_video_nina">Conoce a nuestra guía</span><button class="nina-cerrar" id="cerrar_video_nina" type="button" aria-label="Cerrar">×</button></header>
+    <video id="video_nina" controls playsinline preload="metadata"></video>
+  </section>
+</div>
+
+<!-- ================= VIDEO (TRÁILER) ================= -->
+<main class="vista vv" id="video">
+  <svg class="vv-curva" viewBox="0 0 718 523" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#FFC928" d="M0,0 L40,0 C18,150 55,250 120,332 C185,415 262,482 320,523 L0,523 Z"/>
+  </svg>
+  <header class="vv-cab">
+    <a class="vv-volver" href="#inicio" aria-label="Volver al inicio"><img src="icono_volver.png" alt="Volver"></a>
+    <img class="vv-logo" src="logo_museo.png" alt="Museo Virtual Ruta de la Libertad 1819">
+  </header>
+  <div class="vv-marco">
+    <video id="video_trailer" src="video_trailer.mp4#t=0.5" controls playsinline preload="metadata"></video>
+  </div>
+</main>
+
+<!-- ================= FRASE Y SOMOS ================= -->
+<main class="vista fr" id="frase">
+  <svg class="fr-curva" viewBox="0 0 718 523" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#FFC928" d="M0,0 L40,0 C18,150 55,250 120,332 C185,415 262,482 320,523 L0,523 Z"/>
+  </svg>
+  <div class="fr-blob fr-b1"></div>
+
+  <header class="vv-cab">
+    <a class="vv-volver" href="#inicio" aria-label="Volver al inicio"><img src="icono_volver.png" alt="Volver"></a>
+    <img class="vv-logo" src="logo_museo.png" alt="Museo Virtual Ruta de la Libertad 1819">
+  </header>
+
+  <div class="fr-contenido">
+    <article class="fr-card fr-intro">
+      <h2>Identidad Territorial y Memoria Histórica</h2>
+      <p>La UPTC recurre a su identidad territorial como epicentro de la Independencia y a su responsabilidad académica como custodia de la memoria histórica de Boyacá. Con este propósito, busca liderar el relato histórico, geográfico y patrimonial de la Campaña Libertadora, transfiriendo su investigación académica al entorno digital para proyectarla ante la región, el país y el mundo.</p>
+    </article>
+
+    <article class="fr-card">
+      <h2>¿Quiénes somos?</h2>
+      <div class="fr-trio">
+        <div class="fr-mini"><span class="fr-ico" style="background:#faf0dc;color:#b8892b"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 8v2h18V8L12 3zM5 11v7H4v2h16v-2h-1v-7h-2v7h-2v-7h-2v7h-2v-7H9v7H7v-7H5z"/></svg></span><h3>Custodios del Territorio</h3><p>Universidad pública en el epicentro independentista.</p></div>
+        <div class="fr-mini"><span class="fr-ico" style="background:#f8e6e2;color:#8a2a1c"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 6c-1.5-1.2-3.5-2-6-2H3v14h3c2.5 0 4.5.8 6 2 1.5-1.2 3.5-2 6-2h3V4h-3c-2.5 0-4.5.8-6 2z"/></svg></span><h3>Rigor Investigativo</h3><p>Grupos expertos en historia, geografía y patrimonio.</p></div>
+        <div class="fr-mini"><span class="fr-ico" style="background:#e5eee8;color:#1d5438"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="9" r="2.3"/><circle cx="12" cy="8" r="2.6"/><circle cx="18" cy="9" r="2.3"/><path d="M2 17c0-2.5 2-4 4-4s4 1.5 4 4v2H2zM8 18c0-3 2-5 4-5s4 2 4 5v2H8zM14 17c0-2.5 2-4 4-4s4 1.5 4 4v2h-8z"/></svg></span><h3>Equipo Interdisciplinar</h3><p>Docentes, investigadores y museógrafos digitales unidos.</p></div>
+      </div>
+    </article>
+
+    <article class="fr-card">
+      <h2>¿Quiénes somos?</h2>
+      <div class="fr-lista">
+        <div><h3><i style="color:#1d5438"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 19 9 7l4 6 3-4 6 10H2z"/><circle cx="19" cy="5" r="1.6"/></svg></i>Escenario Real de 1819</h3><p>Páramos, caminos reales y campos históricos boyacenses.</p></div>
+        <div><h3><i style="color:#c98a1f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 20M12 3l7 17M8.5 14h7"/></svg></i>Cartografía y Campo</h3><p>Georreferenciación directa sobre la ruta libertadora.</p></div>
+        <div><h3><i style="color:#8a2a1c"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg></i>Memoria Comunitaria Viva</h3><p>Saberes locales integrados al archivo patrimonial.</p></div>
+      </div>
+    </article>
+
+    <article class="fr-card">
+      <h2>¿Quiénes somos?</h2>
+      <div class="fr-pasos">
+        <div class="fr-paso"><div class="fr-num"><b style="background:#1b1b1b">01</b></div><h3>Investigación</h3><p>Recolección documental y verificación histórica UPTC.</p></div>
+        <div class="fr-paso"><div class="fr-num"><b style="background:#8a2a1c">02</b></div><h3>Curaduría</h3><p>Narrativa museográfica histórica y geográfica rigurosa.</p></div>
+        <div class="fr-paso"><div class="fr-num"><b style="background:#b57a17">03</b></div><h3>Digitalización</h3><p>Modelado espacial, archivos interactivos y mapas vivos.</p></div>
+        <div class="fr-paso"><div class="fr-num"><b style="background:#1d5438">04</b></div><h3>Proyección</h3><p>Acceso abierto para la región, Colombia y el mundo.</p></div>
+      </div>
+    </article>
+
+  </div>
+
+  <section class="fr-cierre">
+    <!-- Pon aquí el logo de la UPTC con el nombre logo_uptc.png -->
+    <div class="fr-uptc"><img src="logo_uptc.png" alt="UPTC, Universidad Pedagógica y Tecnológica de Colombia" onerror="this.parentNode.remove()"></div>
+    <h2>El Futuro de la Memoria</h2>
+    <hr>
+    <p>Patrimonio vivo de Boyacá conectado con las nuevas generaciones del mundo.</p>
+    <ul class="fr-chips">
+      <li><i style="background:#8a2a1c"></i>Educación Digital Abierta</li>
+      <li><i style="background:#1d5438"></i>Turismo Cultural Inteligente</li>
+      <li><i style="background:#b57a17"></i>Red De Museos UPTC</li>
+    </ul>
+  </section>
+</main>
+
+<!-- ================= DRON ================= -->
+<main class="vista vv" id="dron">
+  <svg class="vv-curva" viewBox="0 0 718 523" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#FFC928" d="M0,0 L40,0 C18,150 55,250 120,332 C185,415 262,482 320,523 L0,523 Z"/>
+  </svg>
+  <header class="vv-cab">
+    <a class="vv-volver" href="#inicio" aria-label="Volver al inicio"><img src="icono_volver.png" alt="Volver"></a>
+    <img class="vv-logo" src="logo_museo.png" alt="Museo Virtual Ruta de la Libertad 1819">
+  </header>
+  <div class="vv-marco">
+    <video id="video_dron" src="video_dron.mp4#t=0.5" controls playsinline preload="metadata"></video>
+  </div>
+</main>
+
+<script>
+(function(){
+  var vistas = ['inicio','video','frase','dron'];
+  var fondo = document.getElementById('v_gafas');
+  var compu = document.getElementById('v_compu');
+  var modalNina = document.getElementById('modal_nina');
+  var videoNina = document.getElementById('video_nina');
+
+  function cerrarModalNina(){
+    modalNina.classList.remove('abierta');
+    modalNina.setAttribute('aria-hidden','true');
+    videoNina.pause();
+    videoNina.currentTime = 0;
+  }
+  function abrirVideoPersonaje(src,titulo){
+    videoNina.pause();
+    videoNina.src = src;
+    document.getElementById('titulo_video_nina').textContent = titulo;
+    modalNina.classList.add('abierta');
+    modalNina.setAttribute('aria-hidden','false');
+    var p = videoNina.play(); if(p && p.catch) p.catch(function(){});
+  }
+  document.getElementById('abrir_video_nina').addEventListener('click',function(){abrirVideoPersonaje('video_niña.mp4','Conoce a nuestra guía');});
+  document.getElementById('abrir_video_nino').addEventListener('click',function(){abrirVideoPersonaje('video_niño.mp4','Conoce a nuestro guía');});
+  document.getElementById('cerrar_video_nina').addEventListener('click',cerrarModalNina);
+  modalNina.addEventListener('click',function(e){if(e.target === modalNina) cerrarModalNina();});
+  document.addEventListener('keydown',function(e){if(e.key === 'Escape' && modalNina.classList.contains('abierta')) cerrarModalNina();});
+
+  function mostrar(){
+    var id = (location.hash || '#inicio').slice(1);
+    if (vistas.indexOf(id) === -1) id = 'inicio';
+
+    vistas.forEach(function(v){
+      document.getElementById(v).classList.toggle('activa', v === id);
+    });
+
+    // Pausar los videos que no están a la vista
+    ['video_trailer','video_dron'].forEach(function(n){
+      if (n !== 'video_' + (id === 'video' ? 'trailer' : id)) document.getElementById(n).pause();
+    });
+    [fondo, compu].forEach(function(v){
+      if (id === 'inicio') { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+      else v.pause();
+    });
+
+    window.scrollTo(0,0);
+  }
+
+  window.addEventListener('hashchange', mostrar);
+  mostrar();
+})();
+</script>
+</body>
+</html>
